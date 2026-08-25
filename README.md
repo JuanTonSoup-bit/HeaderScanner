@@ -4,7 +4,7 @@ A web app that inspects a website's HTTP response headers for the security
 headers that matter (HSTS, CSP, X-Frame-Options, and more), grades the result
 from **A+ to F**, explains *why*, and tells you how to fix what's missing. It
 ships with a dashboard, a REST API, and a full **DevSecOps CI/CD pipeline** that
-lints, type-checks, tests, security-scans, and deploys the app.
+lints, type-checks, tests, security-scans, and publishes the app.
 
 > A portfolio project demonstrating practical software engineering and security
 > tooling: a layered FastAPI service, hardened against SSRF, with automated
@@ -143,11 +143,17 @@ keeps pip/Docker/Actions dependencies patched.
 
 ### Deployment
 
-[`deploy.yml`](.github/workflows/deploy.yml) runs after CI succeeds on `main`,
-on a **self-hosted runner** on the home server. The cloud does the heavy lifting
-(build, tests, scans); the server only pulls the finished image and restarts the
-container. The target host is never hardcoded — it is the runner itself, and the
-registry token comes from the `GHCR_TOKEN` secret.
+CI publishes the scanned image to GitHub Container Registry on every green build
+of `main`, so deploying is a pull and a restart:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+[`docker-compose.yml`](docker-compose.yml) defines the service. Automated
+delivery to a particular host is out of scope here — it needs a runner with
+access to the target machine, which is an environment concern rather than a
+property of this repository.
 
 ## License
 
